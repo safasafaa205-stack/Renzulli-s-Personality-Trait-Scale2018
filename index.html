@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس أثير الموهبة | صفاء المصري</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;700;900&display=swap');
+        
+        :root { --gold: #d4af37; --cyan: #00e676; --royal-blue: #154360; --glow: 0 0 15px rgba(0,230,118,0.7); }
+        
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Cairo', sans-serif; background: #000; }
+        #bg-canvas { position: fixed; inset: 0; z-index: 1; display: block; }
+
+        .personal-logo-float { position: fixed; top: 30px; right: 30px; width: 80px; z-index: 1000; border-radius: 50%; border: 2px solid var(--gold); box-shadow: 0 0 20px rgba(212,175,55,0.5); transition: 0.3s; }
+        .ministry-logo-float { position: fixed; top: 30px; left: 30px; width: 90px; z-index: 1000; filter: drop-shadow(0 0 10px rgba(255,255,255,0.5)); }
+
+        .ui-container { position: relative; z-index: 10; width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center; perspective: 2000px; }
+        .card-3d { width: 90%; max-width: 650px; background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 2px solid rgba(255,255,255,0.1); border-radius: 40px; padding: 50px 40px; text-align: center; box-shadow: 0 50px 100px rgba(0,0,0,0.8); transform-style: preserve-3d; transition: transform 0.1s ease; color: white; max-height: 85vh; overflow-y: auto; }
+
+        h1 { font-family: 'Amiri'; color: #fff; font-size: 32px; margin: 0; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+        .author-tag { color: var(--gold); font-weight: 900; text-shadow: var(--glow); margin-bottom: 25px; }
+
+        .btn-neon { background: transparent; border: 2px solid var(--cyan); color: var(--cyan); padding: 12px 30px; border-radius: 50px; font-weight: 700; cursor: pointer; transition: 0.3s; margin: 10px; }
+        .btn-neon:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px var(--cyan); }
+        
+        .btn-danger { border-color: #ff5252; color: #ff5252; font-size: 12px; margin-top: 20px; opacity: 0.6; }
+        .btn-danger:hover { background: #ff5252; color: #fff; opacity: 1; }
+
+        input { width: 85%; padding: 18px; border-radius: 15px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; text-align: center; font-size: 1.2em; margin-bottom: 30px; }
+
+        /* تجميل الجداول داخل لوحة التحكم */
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 15px; color: white; font-size: 14px; }
+        .admin-table th { background: var(--royal-blue); color: var(--gold); padding: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .admin-table td { padding: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); }
+
+        /* --- تنسيق الطباعة --- */
+        #print-area, #print-admin-area { display: none; }
+        #toast{position:fixed;z-index:3000;bottom:24px;right:24px;max-width:min(420px,calc(100vw - 48px));padding:14px 20px;border:1px solid var(--cyan);border-radius:14px;background:rgba(8,25,35,.97);color:#fff;box-shadow:0 8px 30px #0006;opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s;text-align:right}
+        #toast.show{opacity:1;transform:translateY(0)} #toast.error{border-color:#ff5252} #toast.warning{border-color:#ffb74d}
+        .report-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+        .analysis-note{color:#d7e6ec;font-size:13px;line-height:1.8}
+        @media(max-width:600px){.card-3d{padding:28px 18px;width:92%;max-height:88vh}.personal-logo-float{width:55px;top:12px;right:12px}.ministry-logo-float{width:62px;top:12px;left:12px}}
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body, html { background: white !important; overflow: visible; }
+            .ui-container, #bg-canvas, .personal-logo-float, .ministry-logo-float { display: none !important; }
+            #print-area { display: block !important; color: black; font-family: 'Cairo', sans-serif; }
+            .print-admin-active #print-area { display: none !important; }
+            .print-admin-active #print-admin-area { display: block !important; color: black; font-family: 'Cairo', sans-serif; }
+            .page { page-break-after: always; padding: 10mm; border: 1px solid #eee; margin-bottom: 10px; }
+            .header-print { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--royal-blue); padding-bottom: 10px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+            th { background-color: #f2f2f2 !important; padding: 6px; border: 1px solid #ccc; text-align: right; color: black; }
+            td { border: 1px solid #ccc; padding: 6px; text-align: right; color: black; }
+            .section-title { background: var(--royal-blue) !important; color: white !important; padding: 8px; margin-top: 15px; font-size: 1.1em; -webkit-print-color-adjust: exact; }
+            .analysis-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+            .analysis-item { border: 1px solid #ddd; padding: 8px; border-radius: 5px; background: #f9f9f9; text-align: center; font-size: 11px; color: black; }
+            .footer-sig { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+            .personal-logo-print { width: 50px; border-radius: 50%; border: 1px solid var(--gold); }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+<img src="https://i.ibb.co/jP1FBgyP/1924kalimat1-com.jpg" class="personal-logo-float">
+<img src="https://i.ibb.co/cK9m5VkP/Coat-of-arms-of-Jordan.png" class="ministry-logo-float">
+
+<div class="ui-container">
+    <div class="card-3d" id="main-card">
+        <div id="quiz-content">
+            <h1>لتعرف على ذاتك من الداخل..</h1>
+            <p class="author-tag">الأخصائية صفاء المصري | مدرسة الملك عبدالله الثاني للتميز</p>
+            <p style="color:#aaa; font-size: 14px; margin-bottom:18px;">استبانة استكشافية للسمات والسلوكيات المرتبطة بالموهبة (40 بنداً)</p>
+            <p class="analysis-note" style="margin:0 0 20px;">
+              الإطار النظري: جوزيف رينزولي (Joseph S. Renzulli).<br>
+              إعداد البنود الحالية: صياغة تطبيقية مستقلة. هذه النسخة غير مقننة ولا تُستخدم منفردة لاتخاذ قرارات تشخيصية أو تعليمية عالية الأثر.
+            </p>
+            <input type="text" id="stuName" placeholder="أدخل اسم الطالب الرباعي...">
+            <br>
+            <button class="btn-neon" onclick="startJourney()">دخول الرحلة الاستكشافية</button>
+            <br>
+            <button class="btn-neon btn-danger" onclick="viewAdminLog()">سجل رصد النتائج (للمعلم)</button>
+        </div>
+    </div>
+</div>
+
+<div id="print-area">
+    <div class="page">
+        <div class="header-print">
+            <div style="font-size: 11px;">المملكة الأردنية الهاشمية<br>وزارة التربية والتعليم<br>مدرسة الملك عبدالله الثاني للتميز</div>
+            <div style="text-align: center;">
+                <h2 style="margin:0; color:var(--royal-blue);">تقرير استكشافي لاستجابات سمات الموهبة</h2>
+                <small>إطار نظري مستلهم من أعمال جوزيف رينزولي — البنود الحالية صياغة تطبيقية مستقلة وليست نسخة موثقة من مقياس معياري منشور</small>
+            </div>
+            <img src="https://i.ibb.co/cK9m5VkP/Coat-of-arms-of-Jordan.png" width="60">
+        </div>
+        <div style="background:#f0f0f0; padding:8px; margin-top:10px; border-right: 5px solid var(--gold);">
+            <strong>اسم الطالب:</strong> <span id="pName"></span> | <strong>التاريخ:</strong> <span id="pDate"></span>
+        </div>
+        <div class="section-title">أولاً: سجل استجابات المؤشرات السلوكية (1 - 22)</div>
+        <table>
+            <thead><tr><th width="5%">#</th><th>البند السلوكي</th><th width="10%">الدرجة</th></tr></thead>
+            <tbody id="pBody1"></tbody>
+        </table>
+    </div>
+
+    <div class="page">
+        <div class="section-title">تابع: سجل استجابات المؤشرات السلوكية (23 - 40)</div>
+        <table>
+            <thead><tr><th width="5%">#</th><th>البند السلوكي</th><th width="10%">الدرجة</th></tr></thead>
+            <tbody id="pBody2"></tbody>
+        </table>
+
+        <div class="section-title">ثانياً: التشخيص السيكومتري الدقيق (Analysis Profiling)</div>
+        <div class="analysis-grid" id="profileGrid"></div>
+
+        <div class="section-title">ثالثاً: النتيجة النهائية والتوصية الإثرائية المخصصة</div>
+        <div id="analysisResults" style="border:1px solid #ccc; padding:15px; background:#fbfbfb; line-height:1.6; font-size:13px;"></div>
+
+        <div class="footer-sig">
+            <div style="text-align:center;">ختم المدرسة<br>..........</div>
+            <div style="text-align:center;">توقيع الأخصائية المعدة:<br><strong>صفاء المصري</strong><br><img src="https://i.ibb.co/jP1FBgyP/1924kalimat1-com.jpg" class="personal-logo-print"></div>
+            <div style="text-align:center;">يعتمد المديرة:<br>..........</div>
+        </div>
+    </div>
+</div>
+
+<div id="print-admin-area" class="page">
+    <div class="header-print">
+        <div style="font-size: 11px;">المملكة الأردنية الهاشمية<br>وزارة التربية والتعليم<br>مدرسة الملك عبدالله الثاني للتميز</div>
+        <div style="text-align: center;">
+            <h2 style="margin:0; color:var(--royal-blue);">الكشف الإجمالي لاستجابات الاستبانة الاستكشافية</h2>
+            <small>الأخصائية: صفاء المصري</small>
+        </div>
+        <img src="https://i.ibb.co/cK9m5VkP/Coat-of-arms-of-Jordan.png" width="60">
+    </div>
+    <div class="section-title">سجل رصد مخرجات الطلاب الموهوبين المتقدمين للمقياس</div>
+    <table style="font-size: 13px;">
+        <thead>
+            <tr>
+                <th width="5%">#</th>
+                <th>اسم الطالب الرباعي</th>
+                <th width="15%">المؤشر العام</th>
+                <th width="25%">أبرز مجال قوة ونبوغ</th>
+                <th width="20%">التاريخ والوقت</th>
+            </tr>
+        </thead>
+        <tbody id="printAdminTableBody"></tbody>
+    </table>
+    <div class="footer-sig" style="margin-top: 50px;">
+        <div>توقيع أخصائية الموهبة: ............</div>
+        <div>ختم المدرسة والاعتماد: ............</div>
+    </div>
+</div>
+
+<script>
+    // ضع رابط Google Apps Script المنشور (Web App) هنا.
+    const GOOGLE_SHEETS_URL = "ضع_رابط_تطبيق_جوجل_هنا";
+    let toastTimer;
+    function notify(message, type = "success") {
+        const el = document.getElementById("toast");
+        if (!el) { console.log(message); return; }
+        el.textContent = message; el.className = type + " show";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = ""; }, 3600);
+    }
+    async function sendToGoogleSheets(payload) {
+        if (!GOOGLE_SHEETS_URL || GOOGLE_SHEETS_URL.includes("ضع_رابط")) {
+            notify("حُفظت النتيجة محلياً. أضف رابط Google Apps Script لتفعيل المزامنة.", "warning");
+            return false;
+        }
+        try {
+            await fetch(GOOGLE_SHEETS_URL, {
+                method: "POST", mode: "no-cors",
+                headers: {"Content-Type":"text/plain;charset=utf-8"},
+                body: JSON.stringify(payload)
+            });
+            notify("أُرسل طلب المزامنة إلى Google Sheets؛ تحقّق من ظهور الصف في الجدول.");
+            return true;
+        } catch (err) {
+            console.error(err);
+            notify("تعذّر الإرسال الآن؛ بقيت النتيجة محفوظة على الجهاز.", "error");
+            return false;
+        }
+    }
+
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [], warpSpeed = 1;
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.onresize = resize; resize();
+    class Star {
+        constructor() { this.reset(); }
+        reset() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.z = canvas.width; this.o = Math.random(); }
+        update() { this.z -= 4 * warpSpeed; if(this.z <= 0) this.reset(); }
+        draw() {
+            let sx = (this.x - canvas.width/2) * (canvas.width/this.z) + canvas.width/2;
+            let sy = (this.y - canvas.height/2) * (canvas.width/this.z) + canvas.height/2;
+            let r = (1 - this.z/canvas.width) * 5;
+            let alpha = (1 - this.z/canvas.width) * this.o;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI*2); ctx.fill();
+        }
+    }
+    for(let i=0; i<300; i++) stars.push(new Star());
+    function animLoop() { ctx.fillStyle = "rgba(0, 0, 0, 0.3)"; ctx.fillRect(0,0,canvas.width,canvas.height); stars.forEach(s=>{ s.update(); s.draw(); }); requestAnimationFrame(animLoop); }
+    animLoop();
+
+    const items = [
+        "يمتلك حصيلة لغوية غنية ومتقدمة جداً.", "يستوعب المبادئ العلمية بسرعة فائقة.", "يقرأ كتباً تفوق عمره الزمني بكثير.", "لديه ذاكرة قوية جداً في استرجاع الحقائق.", "يربط المعلومات المتباعدة بشكل منطقي.", "يحب تصنيف المعلومات وتنظيمها.",
+        "ينغمس في العمل لساعات دون ملل.", "يسعى للكمال والدقة المتناهية في أعماله.", "يفضل العمل مستقلاً ولا يطلب المساعدة.", "يصر على حل المشكلات الصعبة ولا ييأس.", "يتحمس للمهمات الذهنية الجديدة.", "يضع أهدافاً طموحة لنفسه.",
+        "يقدم حلولاً أصيلة وغير مألوفة.", "يتمتع بمرونة في تغيير وجهة نظره.", "لديه قدرة فائقة على التخيل والابتكار.", "يظهر حساً فكاهياً ذكياً ومفاجئاً.", "يحب التجريب والمخاطرة الفكرية.", "يبتكر أفكاراً جديدة من أفكار قديمة.",
+        "يتحمل المسؤولية ويقود الفريق بثقة.", "لديه قدرة إقناع قوية على أقرانه.", "يعبر عن رأيه بجرأة ووضوح تام.", "ينظم ويوجه طاقات المجموعة بذكاء.", "يتمتع بذكاء اجتماعي وقدرة على القيادة.", "يتكيف بسرعة مع المواقف الجديدة.",
+        "يمتلك تآزراً حركياً بصرياً دقيقاً.", "يستخدم الفنون للتعبير عن مشاعره.", "يبتكر أشكالاً فنية جديدة ومتميزة.", "ينقد الأعمال برؤية جمالية ناضجة.", "يهتم بالتفاصيل الدقيقة في الرسم.",
+        "يظهر حساسية عالية للإيقاع والتناغم.", "يميز الألحان والأنغام بسرعة.", "يستمتع بالعزف أو الغناء.", "يبتكر مقاطع موسيقية جديدة.",
+        "ينظم وقته بكفاءة عالية.", "يستشرف المستقبل ويخطط له.", "يحدد أولوياته بوضوح.", "يحلل المشكلات المعقدة لجزئيات.", "يتابع تنفيذ خططه بدقة.", "يتعلم من أخطائه ويعدل خططه."
+    ];
+
+    const categories = [
+        {name: "التعلم", range: [0, 5], rec: "برنامج 'العلماء الصغار' للبحث والاستقصاء الأكاديمي المتقدم."},
+        {name: "الدافعية", range: [6, 11], rec: "برنامج 'ريادة الأعمال' والمشاريع الذاتية طويلة المدى."},
+        {name: "الإبداع", range: [12, 17], rec: "برنامج 'مختبر الابتكار' لتطوير الحلول الإبداعية والاختراع."},
+        {name: "القيادة", range: [18, 23], rec: "برنامج 'القائد المؤثر' لتنمية مهارات الخطابة والتأثير المجتمعي."},
+        {name: "الفنون", range: [24, 32], rec: "برنامج 'الريشة الذهبية' أو 'أثير النغم' لتنمية التعبير الفني والجمالي."},
+        {name: "التخطيط", range: [33, 39], rec: "برنامج 'الإدارة الاستراتيجية' لتعزيز التفكير المنظومي وحل المشكلات المعقدة."}
+    ];
+
+    let current = 0, scores = [], studentNameVal = "";
+
+    function startJourney() {
+        studentNameVal = document.getElementById('stuName').value.trim();
+        if(!studentNameVal) { notify("الرجاء إدخال اسم الطالب.", "warning"); return; }
+        warpSpeed = 3; setTimeout(() => renderQuestion(), 500);
+    }
+
+    function renderQuestion() {
+        if(current >= items.length) { finishJourney(); return; }
+        warpSpeed = 1;
+        document.getElementById('quiz-content').innerHTML = `
+            <div>
+                <p style="color:var(--gold); font-weight:bold;">مؤشر رنزولي (${current+1}/40)</p>
+                <h2 style="font-size:20px; min-height:80px; margin:20px 0;">${items[current]}</h2>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <button class="btn-neon" onclick="saveResult(4)">تنطبق تماماً</button>
+                    <button class="btn-neon" style="--cyan:#81d4fa;" onclick="saveResult(3)">غالباً</button>
+                    <button class="btn-neon" style="--cyan:#ffb74d;" onclick="saveResult(2)">أحياناً</button>
+                    <button class="btn-neon" style="--cyan:#ef5350;" onclick="saveResult(1)">نادراً</button>
+                </div>
+            </div>
+        `;
+    }
+
+    function saveResult(v) { scores.push(v); current++; warpSpeed = 5; setTimeout(renderQuestion, 200); }
+
+    function finishJourney() {
+        if (scores.length !== items.length) { notify("لم تكتمل جميع البنود؛ أعد المحاولة.", "error"); return; }
+        warpSpeed = 0.2;
+        const total = scores.reduce((a,b)=>a+b,0);
+        const maxTotal = items.length * 4;
+        const p = Math.round(((total - items.length) / (items.length * 3)) * 100);
+        const currentDate = new Date().toLocaleString('ar-JO');
+        document.getElementById('pName').innerText = studentNameVal;
+        document.getElementById('pDate').innerText = currentDate;
+
+        let b1 = "", b2 = "";
+        scores.forEach((s, i) => {
+            const row = `<tr><td>${i+1}</td><td>${items[i]}</td><td>${s} من 4</td></tr>`;
+            if(i < 22) b1 += row; else b2 += row;
+        });
+        document.getElementById('pBody1').innerHTML = b1;
+        document.getElementById('pBody2').innerHTML = b2;
+
+        const profile = categories.map(cat => {
+            const values = scores.slice(cat.range[0], cat.range[1] + 1);
+            const sum = values.reduce((a,b)=>a+b,0);
+            const count = values.length;
+            const average = sum / count;
+            const percent = ((sum - count) / (count * 3)) * 100;
+            return {...cat, sum, count, average, percent,
+                distribution: {
+                    score4: values.filter(v=>v===4).length,
+                    score3: values.filter(v=>v===3).length,
+                    score2: values.filter(v=>v===2).length,
+                    score1: values.filter(v=>v===1).length
+                }};
+        }).sort((a,b)=>b.percent-a.percent);
+
+        function level(value) {
+            // أوصاف حسابية مؤقتة وليست مستويات معيارية أو حدوداً تشخيصية.
+            if(value >= 66.7) return "ميل استجابي أعلى نسبياً داخل هذه الاستبانة";
+            if(value >= 33.3) return "ميل استجابي متوسط داخل هذه الاستبانة";
+            return "ميل استجابي أقل نسبياً داخل هذه الاستبانة";
+        }
+        const profileHtml = profile.map((cat,index)=>`
+            <div class="analysis-item">
+              <strong>${index+1}. ${cat.name}</strong><br>
+              <b>${cat.percent.toFixed(1)}%</b><br>
+              <small>${level(cat.percent)}</small><br>
+              <small>المتوسط: ${cat.average.toFixed(2)} من 4</small>
+            </div>`).join("");
+        document.getElementById('profileGrid').innerHTML = profileHtml;
+
+        const best = profile.filter(x=>Math.abs(x.percent-profile[0].percent)<0.001);
+        const lowest = profile.filter(x=>Math.abs(x.percent-profile[profile.length-1].percent)<0.001);
+        const topNames = best.map(x=>x.name).join("، ");
+        const lowNames = lowest.map(x=>x.name).join("، ");
+        const recommendations = best.map(x=>x.rec).join(" ");
+        const overallAverage = total / items.length;
+        document.getElementById('analysisResults').innerHTML = `
+          <strong>مؤشر الاستجابات الكلي: ${p}%</strong>
+          <p><strong>متوسط الاستجابة:</strong> ${overallAverage.toFixed(2)} من 4. حُوّلت الدرجة إلى مؤشر وصفي من 0 إلى 100؛ حيث تمثل 1 أدنى استجابة و4 أعلى استجابة.</p>
+          <p><strong>المجالات الأعلى في الاستجابات:</strong> ${topNames} (${profile[0].percent.toFixed(1)}%).</p>
+          <p><strong>المجالات الأقل في الاستجابات:</strong> ${lowNames} (${profile[profile.length-1].percent.toFixed(1)}%). وهي مجالات يمكن استكشافها بأنشطة داعمة، ولا تعني غياب القدرة.</p>
+          <p><strong>القراءة الوصفية:</strong> ${level(p)} وفق إجابات هذا المقياس فقط.</p>
+          <p><strong>اقتراحات إثرائية:</strong> ${recommendations}</p>
+          <p class="analysis-note"><strong>تنبيه سيكومتري:</strong> هذه استبانة استكشافية غير مقننة. المؤشرات المعروضة تصف إجابات الطالب داخل هذه الاستبانة فقط، ولا تمثل رتباً مئينية أو مستويات معيارية أو تشخيصاً للموهبة. لا توجد في هذه النسخة معاملات صدق أو ثبات مثبتة؛ ولا يجوز اختلاقها أو عرضها قبل دراسة ميدانية.</p>
+          <p class="analysis-note"><strong>متطلبات التقنين قبل الاستخدام الرسمي:</strong> تحكيم المحتوى، مقابلات فهم البنود، دراسة استطلاعية، تحليل البنود، تقدير الثبات المناسب (مثل أوميغا أو ألفا مع فحص افتراضاته)، فحص البنية العاملية، ودراسة الصدق والعلاقات بمحكات خارجية، ثم بناء معايير ملائمة للعمر والصف والبيئة.</p>
+          <p class="analysis-note"><strong>نسبة الإطار العلمي:</strong> يُنسب إطار الموهبة الثلاثي الحلقات إلى جوزيف رينزولي. البنود المعروضة هنا صياغة تطبيقية مستقلة، ولا يُدّعى أنها البنود الأصلية أو نسخة رسمية من مقاييس رينزولي.</p>`;
+
+        const result = {
+            name: studentNameVal, instrumentVersion:"استكشافية-1.1", scoringMethod:"تحويل خطي من مقياس 1-4 إلى 0-100", total, maxTotal, percentage:p,
+            average:Number(overallAverage.toFixed(2)),
+            topSkill:topNames, lowestSkill:lowNames, date:currentDate,
+            scores:scores.slice(),
+            profile:profile.map(x=>({
+                name:x.name, sum:x.sum, count:x.count,
+                average:Number(x.average.toFixed(2)),
+                percentage:Number(x.percent.toFixed(1)),
+                distribution:x.distribution
+            }))
+        };
+        let records = [];
+        try { records = JSON.parse(localStorage.getItem('renzulli_records')) || []; }
+        catch(e) { records = []; }
+        records.push(result);
+        localStorage.setItem('renzulli_records', JSON.stringify(records));
+        sendToGoogleSheets(result);
+
+        document.getElementById('quiz-content').innerHTML = `
+          <h1>اكتمل تحليل الاستجابات</h1>
+          <p>الطالب: ${studentNameVal}</p>
+          <div style="background:rgba(212,175,55,.15);border:1px solid var(--gold);border-radius:15px;padding:15px;margin:20px 0;">
+            <h3 style="color:var(--gold);margin:0 0 10px;">ملخص القراءة الوصفية</h3>
+            <p>المجال الأعلى في الاستجابات: <strong style="color:var(--cyan);">${topNames}</strong></p>
+            <p>المؤشر الكلي للاستجابات: <strong>${p}%</strong></p>
+            <p class="analysis-note">النتيجة إرشادية وليست تشخيصاً معتمداً.</p>
+          </div>
+          <div class="report-actions">
+            <button class="btn-neon" onclick="window.print()">طباعة التقرير الفردي</button>
+            <button class="btn-neon" onclick="location.reload()">اختبار جديد</button>
+          </div>`;
+        notify("اكتمل الاختبار وحُفظت النتيجة على الجهاز.");
+    }
+
+    // دالة عرض سجل المعلم الإجمالي ورصده قبل الحذف والمسح
+    function viewAdminLog() {
+        let pass = prompt("الرجاء إدخال الرقم السري المخصص للمعلم:");
+        if(pass !== "1234") { notify("الرقم السري غير صحيح.", "error"); return; }
+
+        let records = JSON.parse(localStorage.getItem('renzulli_records')) || [];
+        
+        if(records.length === 0) {
+            notify("السجل فارغ حالياً؛ لا توجد نتائج محفوظة.", "warning");
+            return;
+        }
+
+        let tableHtml = `<table class="admin-table"><thead><tr><th>#</th><th>اسم الطالب</th><th>المؤشر</th><th>المجال الأعلى</th><th>المجال الأقل</th><th>التاريخ</th></tr></thead><tbody>`;
+        let printTableHtml = "";
+        
+        records.forEach((r, idx) => {
+            tableHtml += `<tr><td>${idx+1}</td><td>${r.name}</td><td>${r.percentage}%</td><td>${r.topSkill || "—"}</td><td>${r.lowestSkill || "—"}</td><td>${r.date}</td></tr>`;
+            printTableHtml += `<tr><td>${idx+1}</td><td>${r.name}</td><td>${r.percentage}%</td><td>${r.topSkill || "—"}</td><td>${r.lowestSkill || "—"}</td><td>${r.date}</td></tr>`;
+        });
+        tableHtml += `</tbody></table>`;
+        
+        document.getElementById('printAdminTableBody').innerHTML = printTableHtml;
+
+        document.getElementById('quiz-content').innerHTML = `
+            <h2 style="color:var(--gold); font-size:22px; margin:0;">سجل رصد مخرجات الطلاب المعلمة</h2>
+            <div style="max-height: 250px; overflow-y:auto; margin: 15px 0; border: 1px solid rgba(255,255,255,0.1); border-radius:10px;">
+                ${tableHtml}
+            </div>
+            <button class="btn-neon" style="--cyan:#00e676;" onclick="printAdminReport()">طباعة الكشف العام</button>
+            <button class="btn-neon" style="--cyan:#ff5252;" onclick="confirmClearLog()">مسح السجل نهائياً</button>
+            <br>
+            <button class="btn-neon" style="--cyan:#fff; font-size:12px; border-color:#ccc;" onclick="location.reload()">العودة للرئيسية</button>
+        `;
+    }
+
+    function printAdminReport() {
+        document.body.classList.add('print-admin-active');
+        window.print();
+        // إزالة الفئة بعد إغلاق أمر الطباعة ليعود الموقع لشكله الطبيعي
+        setTimeout(() => { document.body.classList.remove('print-admin-active'); }, 1000);
+    }
+
+    function confirmClearLog() {
+        if(confirm("هل أنتِ متأكدة تماماً من مسح السجل الإجمالي نهائياً؟ لا يمكن استعادة البيانات بعد الحذف.")) {
+            localStorage.removeItem('renzulli_records');
+            notify("تم مسح السجل المحلي بنجاح.");
+            location.reload();
+        }
+    }
+
+    const card = document.getElementById('main-card');
+    document.addEventListener('mousemove', (e) => {
+        let x = (window.innerWidth / 2 - e.pageX) / 25;
+        let y = (window.innerHeight / 2 - e.pageY) / 25;
+        if(card) card.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+</script>
+</body>
+</html>
